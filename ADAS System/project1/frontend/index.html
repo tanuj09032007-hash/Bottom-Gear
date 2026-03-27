@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADAS Perception System</title>
+    <meta name="description"
+        content="Advanced Driver Assistance System — Real-time depth estimation and object detection in the browser.">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- ASCII Wave Background -->
+    <canvas id="ascii-wave-canvas"></canvas>
+
+    <!-- Grain overlay -->
+    <div class="grain-overlay"></div>
+
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-left">
+            <div class="logo-mark"></div>
+            <div class="header-title">
+                <h1>ADAS</h1>
+                <span class="header-subtitle">Perception System</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <div id="status-indicator" class="status-badge disconnected">
+                <span class="status-dot"></span>
+                <span id="status-text">Disconnected</span>
+            </div>
+            <div id="fps-badge" class="fps-badge">
+                <span id="fps-value">0.0</span> FPS
+            </div>
+        </div>
+    </header>
+
+    <!-- Control Bar -->
+    <section id="control-bar">
+        <div class="control-group">
+            <label class="control-label" for="source-select">Source</label>
+            <div class="source-toggle" id="source-toggle">
+                <button class="toggle-btn active" data-source="webcam" id="btn-webcam">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8z" />
+                    </svg>
+                    Webcam
+                </button>
+                <button class="toggle-btn" data-source="file" id="btn-file">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                        <polyline points="14,2 14,8 20,8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                    File
+                </button>
+            </div>
+        </div>
+
+        <div class="control-group file-input-group" id="file-input-group" style="display:none;">
+            <label class="control-label" for="video-path">Video Path</label>
+            <input type="text" id="video-path" class="glass-input" placeholder="C:\path\to\video.mp4">
+        </div>
+
+        <div class="control-group control-actions">
+            <button id="btn-start" class="btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5,3 19,12 5,21" />
+                </svg>
+                Start
+            </button>
+            <button id="btn-stop" class="btn-secondary" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16" />
+                    <rect x="14" y="4" width="4" height="16" />
+                </svg>
+                Stop
+            </button>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <!-- Video Panels -->
+        <div class="panels-container">
+            <!-- Camera Feed -->
+            <div class="panel glass-panel" id="panel-camera">
+                <div class="panel-header">
+                    <span class="panel-dot live"></span>
+                    <span class="panel-title">Camera Feed</span>
+                </div>
+                <div class="panel-body" id="camera-container">
+                    <img id="camera-feed" alt="Camera Feed">
+                    <canvas id="detection-overlay"></canvas>
+                    <div class="panel-placeholder" id="camera-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8z" />
+                        </svg>
+                        <p>No feed active</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Depth Map -->
+            <div class="panel glass-panel" id="panel-depth">
+                <div class="panel-header">
+                    <span class="panel-dot depth"></span>
+                    <span class="panel-title">Depth Map</span>
+                </div>
+                <div class="panel-body">
+                    <img id="depth-feed" alt="Depth Visualization">
+                    <div class="panel-placeholder" id="depth-placeholder">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <path d="M3 9h18M9 3v18" />
+                        </svg>
+                        <p>No depth data</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Collision Warning Banner -->
+        <div id="collision-warning" class="collision-warning hidden">
+            <div class="warning-content">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <span id="warning-text">SAFE</span>
+                <span id="warning-ttc" class="warning-ttc"></span>
+            </div>
+        </div>
+
+        <!-- Bottom Info Bar -->
+        <div class="info-bar">
+            <!-- Depth Stats -->
+            <div class="info-card glass-panel" id="stats-card">
+                <div class="info-card-header">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                    </svg>
+                    <span>Depth Stats</span>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Average</span>
+                        <span class="stat-value" id="stat-avg">—</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Closest</span>
+                        <span class="stat-value highlight-close" id="stat-close">—</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Farthest</span>
+                        <span class="stat-value" id="stat-far">—</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Center</span>
+                        <span class="stat-value" id="stat-center">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collision Risk -->
+            <div class="info-card glass-panel" id="risk-card">
+                <div class="info-card-header">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                    <span>Collision Risk</span>
+                </div>
+                <div class="risk-display">
+                    <span class="risk-level" id="risk-level">—</span>
+                </div>
+            </div>
+
+            <!-- Detections -->
+            <div class="info-card glass-panel detections-card" id="detections-card">
+                <div class="info-card-header">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="1" width="22" height="22" rx="2" />
+                        <line x1="1" y1="8" x2="23" y2="8" />
+                        <line x1="8" y1="1" x2="8" y2="23" />
+                    </svg>
+                    <span>Detected Objects</span>
+                    <span class="detection-count" id="detection-count">0</span>
+                </div>
+                <div class="detections-list" id="detections-list">
+                    <p class="no-detections">No objects detected</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         Audio Doppler Analysis Module
+         ═══════════════════════════════════════════════════════════════════ -->
+    <section id="audio-section" class="audio-section">
+        <div class="audio-header">
+            <div class="audio-header-left">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18V5l12-2v13"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <circle cx="18" cy="16" r="3"/>
+                </svg>
+                <div>
+                    <h2>Audio Doppler Analysis</h2>
+                    <span class="audio-subtitle">Frequency-based early warning system</span>
+                </div>
+            </div>
+            <div class="audio-controls">
+                <button id="btn-mic-audio" class="btn-secondary">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="22"/>
+                    </svg>
+                    Record Mic
+                </button>
+                <label class="audio-file-label" for="audio-file-input">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <span id="audio-file-name">Choose file</span>
+                    <input type="file" id="audio-file-input" accept=".mp4,.wav,.mp3,.m4a,.ogg,.flac" hidden>
+                </label>
+                <button id="btn-process-audio" class="btn-primary" disabled>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                    </svg>
+                    Process Audio
+                </button>
+            </div>
+        </div>
+
+        <!-- Audio Alert Banner -->
+        <div id="audio-alert" class="audio-alert hidden">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span id="audio-alert-text">Audio Collision Risk Detected</span>
+        </div>
+
+        <!-- Visualizer + Results Grid -->
+        <div class="audio-body">
+            <!-- Frequency Visualizer -->
+            <div class="audio-visualizer-card glass-panel">
+                <div class="info-card-header">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="4" y="4" width="16" height="16" rx="2"/>
+                        <path d="M4 16l4-4 4 4 4-8 4 4"/>
+                    </svg>
+                    <span>Frequency Spectrum</span>
+                </div>
+                <canvas id="audio-visualizer" width="800" height="200"></canvas>
+                <div class="audio-viz-placeholder" id="audio-viz-placeholder">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                        <path d="M9 18V5l12-2v13"/>
+                        <circle cx="6" cy="18" r="3"/>
+                        <circle cx="18" cy="16" r="3"/>
+                    </svg>
+                    <p>Upload an audio file to visualize</p>
+                </div>
+            </div>
+
+            <!-- Results Cards -->
+            <div class="audio-results">
+                <div class="audio-result-card glass-panel" id="audio-vehicle-card">
+                    <div class="info-card-header">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+                            <path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+                            <path d="M5 17H3v-6l2-5h9l4 5h1a2 2 0 0 1 2 2v4h-2"/>
+                            <line x1="9" y1="17" x2="15" y2="17"/>
+                        </svg>
+                        <span>Vehicle Detected</span>
+                    </div>
+                    <div class="audio-result-value" id="audio-vehicle">—</div>
+                </div>
+                <div class="audio-result-card glass-panel" id="audio-confidence-card">
+                    <div class="info-card-header">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 20V10"/>
+                            <path d="M18 20V4"/>
+                            <path d="M6 20v-4"/>
+                        </svg>
+                        <span>Confidence</span>
+                    </div>
+                    <div class="audio-result-value" id="audio-confidence">—</div>
+                    <div class="confidence-bar-wrap">
+                        <div class="confidence-bar" id="audio-confidence-bar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="audio-result-card glass-panel" id="audio-status-card">
+                    <div class="info-card-header">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span>Status</span>
+                    </div>
+                    <div class="audio-result-value" id="audio-status">—</div>
+                </div>
+                <div class="audio-result-card glass-panel" id="audio-velocity-card">
+                    <div class="info-card-header">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                        </svg>
+                        <span>Relative Speed</span>
+                    </div>
+                    <div class="audio-result-value" id="audio-velocity">—</div>
+                </div>
+                <div class="audio-result-card glass-panel" id="audio-risk-card">
+                    <div class="info-card-header">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                        <span>Risk Level</span>
+                    </div>
+                    <div class="audio-result-value" id="audio-risk">—</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Processing Spinner -->
+        <div id="audio-processing" class="audio-processing hidden">
+            <div class="audio-spinner"></div>
+            <span>Analyzing audio...</span>
+        </div>
+    </section>
+
+    <script src="/static/ascii-wave.js"></script>
+    <script src="/static/audio-ui.js"></script>
+    <script src="/static/script.js"></script>
+</body>
+
+</html>

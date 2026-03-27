@@ -1,0 +1,1230 @@
+/* ─────────────────────────────────────────────────────────────
+   ADAS Perception System — Premium Dark Theme
+   Aesthetic: Black & white, glassy, grainy glow, minimalistic
+   ───────────────────────────────────────────────────────────── */
+
+/* ── Reset & Variables ──────────────────────────────────────── */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg-primary: #09090b;
+    --bg-secondary: #0c0c0f;
+    --bg-card: rgba(255, 255, 255, 0.03);
+    --bg-card-hover: rgba(255, 255, 255, 0.05);
+    --border: rgba(255, 255, 255, 0.06);
+    --border-hover: rgba(255, 255, 255, 0.12);
+
+    --text-primary: #fafafa;
+    --text-secondary: rgba(255, 255, 255, 0.55);
+    --text-muted: rgba(255, 255, 255, 0.30);
+
+    --accent: rgba(255, 255, 255, 0.90);
+    --accent-glow: rgba(255, 255, 255, 0.08);
+
+    --risk-low: #22c55e;
+    --risk-medium: #f59e0b;
+    --risk-high: #ef4444;
+
+    --glass-bg: rgba(255, 255, 255, 0.02);
+    --glass-border: rgba(255, 255, 255, 0.06);
+    --glass-blur: 20px;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+    --transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html {
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: var(--font-sans);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* ── ASCII Wave Canvas ─────────────────────────────────────── */
+#ascii-wave-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* ── Grain Overlay ──────────────────────────────────────────── */
+.grain-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 128px 128px;
+}
+
+/* ── Glass Panel ────────────────────────────────────────────── */
+.glass-panel {
+    background: rgba(9, 9, 11, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: border-color var(--transition), box-shadow var(--transition);
+    position: relative;
+    z-index: 1;
+}
+
+.glass-panel:hover {
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 0 40px rgba(255, 255, 255, 0.03);
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+#app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9, 9, 11, 0.4);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    overflow: hidden;
+}
+
+.logo-mark::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.05));
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+}
+
+.header-title h1 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+.header-subtitle {
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* ── Status Badge ───────────────────────────────────────────── */
+.status-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    transition: all var(--transition);
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: background var(--transition), box-shadow var(--transition);
+}
+
+.status-badge.connected .status-dot {
+    background: var(--risk-low);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+    animation: pulse-dot 2s infinite;
+}
+
+.status-badge.disconnected .status-dot {
+    background: var(--text-muted);
+}
+
+.status-badge.error .status-dot {
+    background: var(--risk-high);
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+}
+
+@keyframes pulse-dot {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+}
+
+/* ── FPS Badge ──────────────────────────────────────────────── */
+.fps-badge {
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    letter-spacing: 0.02em;
+}
+
+#fps-value {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* ── Control Bar ────────────────────────────────────────────── */
+#control-bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(9, 9, 11, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    flex-wrap: wrap;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.control-label {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.source-toggle {
+    display: flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.toggle-btn:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.toggle-btn.active {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.glass-input {
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    outline: none;
+    min-width: 320px;
+    transition: border-color var(--transition);
+}
+
+.glass-input:focus {
+    border-color: rgba(255, 255, 255, 0.20);
+}
+
+.glass-input::placeholder {
+    color: var(--text-muted);
+}
+
+.control-actions {
+    flex-direction: row;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.btn-primary,
+.btn-secondary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+    border: 1px solid;
+}
+
+.btn-primary {
+    background: rgba(255, 255, 255, 0.90);
+    color: #09090b;
+    border-color: rgba(255, 255, 255, 0.90);
+}
+
+.btn-primary:hover {
+    background: #fff;
+    border-color: #fff;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
+}
+
+.btn-primary:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.btn-secondary {
+    background: transparent;
+    color: var(--text-secondary);
+    border-color: var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    color: var(--text-primary);
+    border-color: var(--border-hover);
+    background: var(--bg-card);
+}
+
+.btn-secondary:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* ── Main Content ───────────────────────────────────────────── */
+#main-content {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ── Panels Container ───────────────────────────────────────── */
+.panels-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.panel {
+    overflow: hidden;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.panel-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--text-muted);
+}
+
+.panel-dot.live {
+    background: var(--risk-low);
+    box-shadow: 0 0 6px rgba(34, 197, 94, 0.4);
+}
+
+.panel-dot.depth {
+    background: #a78bfa;
+    box-shadow: 0 0 6px rgba(167, 139, 250, 0.4);
+}
+
+.panel-title {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.panel-body {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--bg-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.panel-body img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: none;
+}
+
+.panel-body img.visible {
+    display: block;
+}
+
+#detection-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.panel-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-muted);
+}
+
+.panel-placeholder svg {
+    opacity: 0.4;
+}
+
+.panel-placeholder p {
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.panel-placeholder.hidden {
+    display: none;
+}
+
+/* ── Info Bar ───────────────────────────────────────────────── */
+.info-bar {
+    display: grid;
+    grid-template-columns: 1fr 200px 1.5fr;
+    gap: 16px;
+}
+
+.info-card {
+    padding: 16px 18px;
+}
+
+.info-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.info-card-header svg {
+    opacity: 0.5;
+}
+
+/* ── Stats Grid ─────────────────────────────────────────────── */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.stat-label {
+    font-size: 0.68rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.stat-value {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.stat-value.highlight-close {
+    color: var(--risk-medium);
+}
+
+/* ── Risk Display ───────────────────────────────────────────── */
+.risk-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0;
+}
+
+.risk-level {
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-align: center;
+    transition: color var(--transition), text-shadow var(--transition);
+}
+
+.risk-level.low {
+    color: var(--risk-low);
+    text-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+}
+
+.risk-level.medium {
+    color: var(--risk-medium);
+    text-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+}
+
+.risk-level.high {
+    color: var(--risk-high);
+    text-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+    animation: risk-pulse 1s infinite;
+}
+
+@keyframes risk-pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.7;
+    }
+}
+
+/* ── Collision Warning Banner ──────────────────────────────── */
+.collision-warning {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    border: 1px solid;
+    transition: all 300ms ease;
+    animation: warning-slide 300ms ease;
+}
+
+.collision-warning.hidden {
+    display: none;
+}
+
+.collision-warning.caution {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.25);
+}
+
+.collision-warning.crash-imminent {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.35);
+    animation: warning-slide 300ms ease, crash-flash 0.8s infinite;
+}
+
+@keyframes warning-slide {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes crash-flash {
+
+    0%,
+    100% {
+        background: rgba(239, 68, 68, 0.12);
+    }
+
+    50% {
+        background: rgba(239, 68, 68, 0.22);
+    }
+}
+
+.warning-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+}
+
+.collision-warning.caution .warning-content {
+    color: var(--risk-medium);
+}
+
+.collision-warning.caution svg {
+    stroke: var(--risk-medium);
+}
+
+.collision-warning.crash-imminent .warning-content {
+    color: var(--risk-high);
+}
+
+.collision-warning.crash-imminent svg {
+    stroke: var(--risk-high);
+}
+
+.warning-ttc {
+    font-size: 0.85rem;
+    font-weight: 500;
+    opacity: 0.8;
+}
+
+/* ── TTC Badges in Detection List ──────────────────────────── */
+.detection-ttc {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.02em;
+}
+
+.detection-ttc.ttc-crash {
+    color: #fff;
+    background: var(--risk-high);
+    animation: crash-flash-badge 0.8s infinite;
+}
+
+.detection-ttc.ttc-caution {
+    color: #000;
+    background: var(--risk-medium);
+}
+
+@keyframes crash-flash-badge {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.6;
+    }
+}
+
+/* ── Detections List ────────────────────────────────────────── */
+.detections-card {
+    overflow: hidden;
+}
+
+.detection-count {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 100px;
+    background: rgba(255, 255, 255, 0.06);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+}
+
+.detections-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    height: 100%;
+    min-height: 140px;
+}
+
+.zone-column {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-right: 4px;
+}
+
+.zone-column::-webkit-scrollbar {
+    width: 0px;
+}
+
+.zone-title {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: center;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    margin-bottom: 4px;
+}
+
+.no-detections {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    grid-column: 1 / -1;
+    text-align: center;
+    padding-top: 20px;
+}
+
+.detection-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    transition: background var(--transition);
+}
+
+.detection-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.detection-name {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.detection-name .color-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.detection-distance {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.detection-distance.close-warn {
+    color: var(--risk-high);
+}
+
+/* ── Velocity & Status Indicators ──────────────────────────── */
+.detection-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.detection-velocity {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+
+.detection-velocity.vel-approach {
+    color: var(--risk-high);
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.detection-velocity.vel-recede {
+    color: var(--risk-low);
+    background: rgba(34, 197, 94, 0.10);
+    border: 1px solid rgba(34, 197, 94, 0.15);
+}
+
+.detection-item.approaching {
+    background: rgba(239, 68, 68, 0.06);
+    border-color: rgba(239, 68, 68, 0.15);
+}
+
+.detection-item.approaching:hover {
+    background: rgba(239, 68, 68, 0.10);
+}
+
+.detection-item.receding {
+    background: rgba(34, 197, 94, 0.04);
+    border-color: rgba(34, 197, 94, 0.08);
+}
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 900px) {
+    .panels-container {
+        grid-template-columns: 1fr;
+    }
+
+    .info-bar {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .detections-card {
+        grid-column: 1 / -1;
+    }
+
+    #control-bar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .control-actions {
+        margin-left: 0;
+        justify-content: flex-end;
+    }
+
+    .glass-input {
+        min-width: unset;
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .info-bar {
+        grid-template-columns: 1fr;
+    }
+
+    #app-header {
+        padding: 12px 16px;
+    }
+
+    #control-bar {
+        padding: 14px 16px;
+    }
+
+    #main-content {
+        padding: 16px;
+    }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Audio Doppler Analysis Module
+   ═══════════════════════════════════════════════════════════════ */
+
+.audio-section {
+    padding: 24px 28px 32px;
+    border-top: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+}
+
+/* ── Audio Header ──────────────────────────────────────────── */
+.audio-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.audio-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.audio-header-left svg {
+    opacity: 0.7;
+    color: var(--text-secondary);
+}
+
+.audio-header-left h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.audio-subtitle {
+    font-size: 0.7rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.audio-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ── File Upload Label ────────────────────────────────────── */
+.audio-file-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.audio-file-label:hover {
+    color: var(--text-primary);
+    border-color: var(--border-hover);
+    background: var(--bg-card-hover);
+}
+
+#audio-file-name {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ── Audio Alert Banner ──────────────────────────────────── */
+.audio-alert {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 14px 24px;
+    border-radius: var(--radius-md);
+    border: 1px solid;
+    margin-bottom: 16px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.06em;
+    animation: warning-slide 300ms ease;
+}
+
+.audio-alert.hidden {
+    display: none;
+}
+
+.audio-alert-medium {
+    color: var(--risk-medium);
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.25);
+}
+
+.audio-alert-medium svg {
+    stroke: var(--risk-medium);
+}
+
+.audio-alert-high {
+    color: var(--risk-high);
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.35);
+    animation: warning-slide 300ms ease, audio-flash 0.8s infinite;
+}
+
+.audio-alert-high svg {
+    stroke: var(--risk-high);
+}
+
+@keyframes audio-flash {
+    0%, 100% { background: rgba(239, 68, 68, 0.12); }
+    50%      { background: rgba(239, 68, 68, 0.25); }
+}
+
+/* ── Audio Body Grid ─────────────────────────────────────── */
+.audio-body {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 16px;
+}
+
+/* ── Visualizer Card ─────────────────────────────────────── */
+.audio-visualizer-card {
+    padding: 16px 18px;
+    position: relative;
+}
+
+#audio-visualizer {
+    display: none;
+    width: 100%;
+    height: 200px;
+    border-radius: var(--radius-sm);
+}
+
+.audio-viz-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 200px;
+    color: var(--text-muted);
+}
+
+.audio-viz-placeholder svg {
+    opacity: 0.3;
+}
+
+.audio-viz-placeholder p {
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+/* ── Audio Results Cards ─────────────────────────────────── */
+.audio-results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.audio-result-card {
+    padding: 14px 18px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.audio-result-card .info-card-header {
+    margin-bottom: 8px;
+}
+
+.audio-result-value {
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.04em;
+    text-transform: capitalize;
+}
+
+/* Status color states */
+.audio-approaching .audio-result-value {
+    color: var(--risk-high);
+    text-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
+}
+
+.audio-receding .audio-result-value {
+    color: rgba(100, 120, 160, 0.8);
+}
+
+/* Risk color states */
+.audio-risk-low .audio-result-value {
+    color: var(--risk-low);
+    text-shadow: 0 0 12px rgba(34, 197, 94, 0.3);
+}
+
+.audio-risk-medium .audio-result-value {
+    color: var(--risk-medium);
+    text-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
+}
+
+.audio-risk-high .audio-result-value {
+    color: var(--risk-high);
+    text-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+    animation: risk-pulse 1s infinite;
+}
+
+/* ── Processing Spinner ──────────────────────────────────── */
+.audio-processing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.audio-processing.hidden {
+    display: none;
+}
+
+.audio-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-top-color: rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    animation: audio-spin 0.7s linear infinite;
+}
+
+@keyframes audio-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ── Audio Responsive ────────────────────────────────────── */
+@media (max-width: 900px) {
+    .audio-body {
+        grid-template-columns: 1fr;
+    }
+
+    .audio-results {
+        flex-direction: row;
+    }
+
+    .audio-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+    .audio-section {
+        padding: 16px;
+    }
+
+    .audio-results {
+        flex-direction: column;
+    }
+
+    .audio-controls {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .audio-file-label {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+#btn-mic-audio.recording {
+    color: var(--risk-high);
+    border-color: var(--risk-high);
+    animation: mic-pulse 1.5s infinite;
+}
+
+@keyframes mic-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+    50%      { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0); }
+}
+
+/* ── Vehicle Detection States ────────────────────────────── */
+.audio-vehicle-yes .audio-result-value {
+    color: var(--risk-low);
+    text-shadow: 0 0 12px rgba(34, 197, 94, 0.3);
+}
+
+.audio-vehicle-no .audio-result-value {
+    color: var(--text-muted);
+}
+
+/* ── Confidence Bar ──────────────────────────────────────── */
+.confidence-bar-wrap {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+}
+
+.confidence-bar {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--text-muted);
+    transition: width 0.6s ease, background 0.4s ease;
+}
+
+/* ── Greyed-out Doppler Cards ────────────────────────────── */
+.audio-greyed {
+    opacity: 0.4;
+}
+
+.audio-greyed .audio-result-value {
+    color: var(--text-muted) !important;
+    text-shadow: none !important;
+    animation: none !important;
+}
+
+/* ── Risk NONE (no vehicle) ──────────────────────────────── */
+.audio-risk-none .audio-result-value {
+    color: var(--text-muted);
+}
